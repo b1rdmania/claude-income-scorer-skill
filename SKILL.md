@@ -32,10 +32,9 @@ Used together, they answer two questions: "Is this a good opportunity?" and "Wil
 
 - **Single idea, interactive**: User describes one idea and wants to think through each criterion carefully. Walk through each question, discuss it, then score.
 - **Single idea, auto-score**: User describes one idea and wants a quick assessment. Claude estimates all scores from context, flags low-confidence items, and presents the result.
-- **Batch compare**: User has multiple projects/ideas and wants them ranked. Run auto-score on all, present a comparison table, then let the user adjust.
-- **Portfolio audit**: User wants to evaluate everything they're currently working on. Same as batch but framed as "what should I drop/keep/double down on?"
+- **Batch / portfolio**: User has multiple projects/ideas and wants them ranked or wants to know what to drop/keep/double down on. Run auto-score on all, present a comparison table, then let the user adjust.
 
-Ask the user which mode they want, or infer from context. If they say "score this idea" → single. If they say "rank my projects" or "what should I focus on" → batch/portfolio.
+Infer the mode from context — do not ask. Single idea described → auto-score. Multiple projects mentioned → batch. User says "walk me through it" or "let's go through each one" → interactive. Only ask if the input is genuinely ambiguous with no other signals.
 
 ---
 
@@ -81,7 +80,7 @@ When auto-scoring, Claude should:
 4. State the verdict (Discard / Examine / Move Forward)
 5. Highlight the weakest 2–3 scores as "risk factors" and the strongest 2–3 as "key strengths"
 
-If more than 3 criteria are flagged ❓, switch to interactive mode for those items.
+If more than 3 criteria are flagged ❓, switch to interactive mode for those items. If there is no prior conversation context to draw from, ask one clarifying question before scoring (e.g. "What's the revenue model?" or "How much time would this require from you?").
 
 ---
 
@@ -114,58 +113,60 @@ This instrument measures how passive/hands-off an income stream actually is. A h
 
 ## Output Formats
 
+Render all output directly as markdown (not inside a code block).
+
 ### Single Idea Output
 
-```
 ## [Idea Name] — Opportunity Assessment
 
 ### Income Opportunity Score: XX/100 — [VERDICT]
 
-| # | Criterion              | Score | Confidence | Rationale |
-|---|------------------------|-------|------------|-----------|
-| 1 | Inspiration/Passion    | X/10  | ✅/⚠️/❓    | ...       |
-| ...                                                         |
-|   | **TOTAL**              | XX    |            |           |
+| # | Criterion | Score | Confidence | Rationale |
+|---|-----------|-------|------------|-----------|
+| 1 | Inspiration/Passion | X/10 | ✅/⚠️/❓ | [one sentence] |
+[repeat for all 10 criteria]
+| | **TOTAL** | XX | | |
 
 ### Key Strengths
-- ...
+[Top 2–3 scoring criteria and why they matter for this idea]
 
 ### Risk Factors
-- ...
+[Bottom 2–3 scoring criteria and what to do about them]
 
 ### Passive Income Score: XX/30 — [VERDICT]
 
-| # | Criterion              | Score | Rationale |
-|---|------------------------|-------|-----------|
-| 1 | Immediate Cash Flow    | X/5   | ...       |
-| ...                                            |
-|   | **TOTAL**              | XX    |           |
+| # | Criterion | Score | Rationale |
+|---|-----------|-------|-----------|
+| 1 | Immediate Cash Flow | X/5 | [one sentence] |
+[repeat for all 6 criteria]
+| | **TOTAL** | XX | |
 
 ### Combined Assessment
-[1–2 paragraph synthesis: is this worth doing, and will it free your time?]
-```
+Write 1–2 paragraphs synthesising both scores: is this worth pursuing, and will it free up time?
 
-### Batch Comparison Output
+---
 
-```
+### Batch / Portfolio Output
+
 ## Portfolio Comparison
 
 | Project | IOS | PIS | IOS Verdict | PIS Verdict | Top Strength | Top Risk |
 |---------|-----|-----|-------------|-------------|--------------|----------|
-| ...     | XX  | XX  | ...         | ...         | ...          | ...      |
+[one row per project]
 
 ### Ranking (by IOS)
-1. ...
+[numbered list]
 
 ### Ranking (by PIS)
-1. ...
+[numbered list]
 
 ### Recommended Focus
 [Which 1–2 projects to prioritise and why, based on combined scores]
 
 ### Consider Dropping
 [Any projects scoring < 70 IOS or < 10 PIS, with reasoning]
-```
+
+After presenting any batch table, always ask: "Do you want to adjust any scores before I give the final recommendation?"
 
 ---
 
@@ -217,19 +218,7 @@ Some users may want to weight certain criteria more heavily. If requested, apply
 - For mission-driven users: weight criteria 1 (Inspiration) and 8 (Mission Alignment) at 1.5x
 - For cash-strapped users: weight criteria 9 (Speed to Profit) and 10 (Capital) at 1.5x
 
-When using weights, the maximum score changes. Always normalise to a percentage for comparison.
-
----
-
-## Context Gathering for Auto-Score
-
-When auto-scoring, Claude should look for these signals to inform scores:
-
-- **From the idea description**: business model, target market, revenue mechanism, required resources
-- **From conversation context**: what the user has said about the project, their enthusiasm, their concerns
-- **From general knowledge**: market size, competitive landscape, typical margins in the sector, technology maturity
-
-If Claude lacks information for a criterion, it should flag it rather than guess. A confident wrong score is worse than an uncertain one.
+When using weights, the maximum score changes. For IOS: normalise to a percentage (weighted total / weighted max × 100) and apply the same bands (< 70% discard, 70–85% examine, > 85% move forward). For PIS: same approach (weighted total / weighted max × 100), bands at < 33%, 33–83%, > 83%. Do not mix raw IOS and weighted IOS scores in the same comparison table.
 
 ---
 
